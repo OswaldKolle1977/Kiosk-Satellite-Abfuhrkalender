@@ -1,17 +1,18 @@
 # Abfuhrplan – Plugin für Kiosk Satellite
 
-Zeigt die nächste Abfuhr von **Gelber, Schwarzer (Rest-), Blauer (Papier-) und Brauner (Bio-)Tonne** aus einem Home-Assistant-Abfallkalender. Jede Tonne erscheint als gezeichnete Mülltonne in ihrer Farbe, mit „Heute“, „Morgen“ oder „in 8 Tagen“ und dem Datum.
+Zeigt die nächste Abfuhr von **Gelber, Schwarzer (Rest-), Blauer (Papier-) und Brauner (Bio-)Tonne** aus einem Home-Assistant-Abfallkalender als **eigene Karte auf dem Native Dashboard** von Kiosk Satellite. Jede Tonne erscheint als gezeichnete Mülltonne in ihrer Farbe, mit „Heute“, „Morgen“ oder „in 8 Tagen“ und dem Datum.
 
+- **Dashboard-Karte „Abfuhr“:** als Kacheln nebeneinander oder als Liste, passt sich dem Skin des Native Dashboards an
+- **Zusätzlich als Panel:** dieselbe Anzeige lässt sich per Geste, Drawer oder Link über jedem Dashboard einblenden
 - **Nur Tonnen:** Termine werden über Stichworte im Titel den Tonnen zugeordnet. Alles andere im Kalender (Schadstoffmobil, Feiertage …) wird ignoriert.
 - **Hervorhebung:** Abfuhren heute und morgen sind farbig hinterlegt
-- **Zwei Darstellungen:** Kacheln nebeneinander (Standard) oder eine Liste mit einer Zeile pro Tonne
 - **Erinnerung (optional):** Das Panel öffnet sich am Abend vor einer Abfuhr einmal von selbst (ab einer wählbaren Uhrzeit)
 - **Sensoren für Home Assistant** (über ESPHome): „Nächste Abfuhr“, „Morgen abgeholt“, „Abfuhr morgen“ (an/aus) und „Tage bis …“ pro Tonne
 - **Anpassbar:** Name, Stichworte und Farbe jeder Tonne. Eine Tonne ohne Stichworte wird ausgeblendet.
 
 ## Voraussetzungen
 
-- Kiosk Satellite **2026.11.14** oder neuer, mit eingerichteter Home-Assistant-Verbindung
+- Kiosk Satellite **2026.12.3** oder neuer (Native-Dashboard-Karten), mit eingerichteter Home-Assistant-Verbindung
 - Eine **Kalender-Entität** mit den Abfuhrterminen, zum Beispiel aus
   - [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) (HACS; legt eine `calendar.*`-Entität an),
   - der ICS-Datei deines Entsorgers über die Integration *Remote Calendar* oder *Local Calendar*,
@@ -30,7 +31,7 @@ Ein Termin gehört zu einer Tonne, wenn sein Titel eines der Stichworte enthält
 | Papier | Papier, Pappe, Altpapier, Blaue Tonne, PPK |
 | Biotonne | Bio, Braune Tonne, Grüne Tonne |
 
-Ein Termin wie „Restmüll + Papier“ zählt für beide Tonnen. Zeigt das Panel „Keine Abfuhr gefunden“, passen die Stichworte nicht zu den Termintiteln in deinem Kalender.
+Ein Termin wie „Restmüll + Papier“ zählt für beide Tonnen. Zeigen Karte oder Panel „Keine Abfuhr gefunden“, passen die Stichworte nicht zu den Termintiteln in deinem Kalender.
 
 ## Installieren
 
@@ -39,13 +40,21 @@ Jeder Push auf `main` baut das Plugin mit GitHub Actions. Gibt es für die Versi
 - **Aus dem Repository:** Im Plugin Manager von Kiosk Satellite dieses Repository angeben. So bekommst du auch Updates.
 - **Als ZIP:** Unter *Releases* die Datei `waste-schedule-<version>.zip` herunterladen und über **Plugin Manager → Developer Tools → Install from ZIP** installieren. Achtung: Die automatisch angebotene „Source code (zip)“ ist **nicht** das Plugin.
 
+Danach das Plugin aktivieren und unter **Kalender** den Abfallkalender wählen.
+
 Für eine neue Version `version` in `kiosk-satellite-plugin.json` erhöhen und pushen.
 
 Lokal bauen: `python3 tools/fetch_sdk.py` holt SDK und Build-Werkzeuge, danach `python3 tools/test.py` und `python3 tools/build.py` (braucht JDK 17+ und ein Android SDK mit `ANDROID_HOME`).
 
-Danach das Plugin aktivieren und unter **Kalender** den Abfallkalender wählen.
+## Karte aufs Native Dashboard legen
 
-## Öffnen
+1. Native Dashboard bearbeiten und **Karte hinzufügen** wählen.
+2. Unter *Information* die Karte **Abfuhr** wählen. Sie startet über die volle Breite und 4 Reihen hoch.
+3. In den Karteneinstellungen *Darstellung* (Kacheln oder Liste), *Überschrift* und *Kopfzeile anzeigen* wählen.
+
+Die Karte zeigt immer den Kalender und die Tonnen aus den Plugin-Einstellungen. Ist das Plugin aus, zeigt Kiosk Satellite an ihrer Stelle nur den Kartentyp, bis es wieder läuft.
+
+## Panel öffnen
 
 Aktionen: **Abfuhrplan ein- oder ausblenden**, **anzeigen**, **ausblenden** und **neu laden**. Du kannst sie per Geste, über den Drawer, über einen ESPHome-Button in Home Assistant oder als Dashboard-Link auslösen:
 
@@ -77,7 +86,8 @@ src/wasteschedule/
   Agenda.java                      Antwort von calendar.get_events lesen (wie bei „Kommende Termine“)
   BinIcon.java                     Die gezeichnete Mülltonne
   WastePanel.java                  Das Overlay (Kacheln oder Liste)
-  Snapshot.java                    Inhalt des Panels
+  Snapshot.java                    Inhalt von Karte und Panel
+assets/cards/bins.json             Vorlage der Dashboard-Karte (Tonnen als Vektorgrafik)
 tests/                             Tests ohne Gerät
 tools/fetch_sdk.py                 Holt SDK und Build-Werkzeuge (festgelegter Stand)
 tools/test.py                      Führt die Tests aus

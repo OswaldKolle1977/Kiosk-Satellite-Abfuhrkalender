@@ -1,0 +1,307 @@
+{
+  "type": "column",
+  "fill": true,
+  "align": "stretch",
+  "gap": 10,
+  "children": [
+    {
+      "type": "row",
+      "gap": 10,
+      "visible": "=config.show_header ?? true",
+      "children": [
+        {
+          "type": "icon",
+          "icon": "mdi:trash-can-outline",
+          "size": 24,
+          "color": "skin.primary"
+        },
+        {
+          "type": "column",
+          "flex": 1,
+          "align": "start",
+          "children": [
+            {
+              "type": "text",
+              "text": "=(config.title ?? '') != '' ? config.title : (data.bins.title ?? 'Abfuhrplan')",
+              "size": "=size.name",
+              "weight": "semibold"
+            },
+            {
+              "type": "text",
+              "text": "=data.bins.subtitle ?? ''",
+              "size": 12,
+              "color": "skin.muted",
+              "visible": "=(data.bins.subtitle ?? '') != ''"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "=data.bins.message ?? 'Plugin „Abfuhrplan“ aktivieren und in seinen Einstellungen den Abfallkalender wählen.'",
+      "size": 14,
+      "max_lines": 4,
+      "color": "=(data.bins.error ?? false) ? 'red' : skin.muted",
+      "visible": "=data.bins == null || (data.bins.message ?? '') != ''"
+    },
+    {
+      "type": "repeat",
+      "items": "=data.bins.items ?? []",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "visible": "=data.bins != null && (data.bins.message ?? '') == '' && (config.layout ?? 'tiles') == 'tiles'",
+      "template": {
+        "type": "box",
+        "radius": 14,
+        "padding": [
+          12,
+          6,
+          10,
+          6
+        ],
+        "fill": "=item.soon ? alpha(skin.primary, 0.2) : skin.box",
+        "child": {
+          "type": "column",
+          "gap": 3,
+          "children": [
+            {
+              "type": "vector",
+              "view_box": [
+                100,
+                100
+              ],
+              "width": 56,
+              "height": 56,
+              "opacity": "=item.known ? 1 : 0.45",
+              "ops": [
+                {
+                  "type": "path",
+                  "d": "M19 27 L81 27 L75 85 Q74.5 88 71 88 L29 88 Q25.5 88 25 85 Z",
+                  "fill": "=item.color",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "line",
+                  "x1": 40,
+                  "y1": 36,
+                  "x2": 41,
+                  "y2": 78,
+                  "stroke": "=item.dark",
+                  "width": 3.2,
+                  "cap": "round"
+                },
+                {
+                  "type": "line",
+                  "x1": 60,
+                  "y1": 36,
+                  "x2": 59,
+                  "y2": 78,
+                  "stroke": "=item.dark",
+                  "width": 3.2,
+                  "cap": "round"
+                },
+                {
+                  "type": "rect",
+                  "x": 38,
+                  "y": 9,
+                  "w": 24,
+                  "h": 8,
+                  "r": 3,
+                  "fill": "=item.dark",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "rect",
+                  "x": 13,
+                  "y": 15,
+                  "w": 74,
+                  "h": 13,
+                  "r": 4,
+                  "fill": "=item.lid",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "circle",
+                  "cx": 31,
+                  "cy": 89,
+                  "r": 7.5,
+                  "fill": "#2b2b2b",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "circle",
+                  "cx": 69,
+                  "cy": 89,
+                  "r": 7.5,
+                  "fill": "#2b2b2b",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "=item.name",
+              "size": 13,
+              "weight": "semibold",
+              "align": "center",
+              "max_lines": 2,
+              "color": "skin.muted"
+            },
+            {
+              "type": "text",
+              "text": "=item.relative",
+              "size": 17,
+              "weight": "bold",
+              "align": "center",
+              "color": "=item.soon ? skin.primary : skin.text"
+            },
+            {
+              "type": "text",
+              "text": "=item.date",
+              "size": 12,
+              "align": "center",
+              "color": "skin.muted",
+              "visible": "=item.date != ''"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "repeat",
+      "items": "=data.bins.items ?? []",
+      "gap": 6,
+      "visible": "=data.bins != null && (data.bins.message ?? '') == '' && config.layout == 'list'",
+      "template": {
+        "type": "box",
+        "radius": 12,
+        "padding": [
+          8,
+          14,
+          8,
+          10
+        ],
+        "fill": "=item.soon ? alpha(skin.primary, 0.2) : skin.box",
+        "child": {
+          "type": "row",
+          "gap": 12,
+          "children": [
+            {
+              "type": "vector",
+              "view_box": [
+                100,
+                100
+              ],
+              "width": 40,
+              "height": 40,
+              "opacity": "=item.known ? 1 : 0.45",
+              "ops": [
+                {
+                  "type": "path",
+                  "d": "M19 27 L81 27 L75 85 Q74.5 88 71 88 L29 88 Q25.5 88 25 85 Z",
+                  "fill": "=item.color",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "line",
+                  "x1": 40,
+                  "y1": 36,
+                  "x2": 41,
+                  "y2": 78,
+                  "stroke": "=item.dark",
+                  "width": 3.2,
+                  "cap": "round"
+                },
+                {
+                  "type": "line",
+                  "x1": 60,
+                  "y1": 36,
+                  "x2": 59,
+                  "y2": 78,
+                  "stroke": "=item.dark",
+                  "width": 3.2,
+                  "cap": "round"
+                },
+                {
+                  "type": "rect",
+                  "x": 38,
+                  "y": 9,
+                  "w": 24,
+                  "h": 8,
+                  "r": 3,
+                  "fill": "=item.dark",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "rect",
+                  "x": 13,
+                  "y": 15,
+                  "w": 74,
+                  "h": 13,
+                  "r": 4,
+                  "fill": "=item.lid",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "circle",
+                  "cx": 31,
+                  "cy": 89,
+                  "r": 7.5,
+                  "fill": "#2b2b2b",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                },
+                {
+                  "type": "circle",
+                  "cx": 69,
+                  "cy": 89,
+                  "r": 7.5,
+                  "fill": "#2b2b2b",
+                  "stroke": "=alpha(skin.text, 0.45)",
+                  "width": 2.6
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "flex": 1,
+              "align": "start",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "=item.name",
+                  "size": 15,
+                  "weight": "semibold"
+                },
+                {
+                  "type": "text",
+                  "text": "=item.date",
+                  "size": 12,
+                  "color": "skin.muted",
+                  "visible": "=item.date != ''"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "=item.relative",
+              "size": 16,
+              "weight": "bold",
+              "color": "=item.soon ? skin.primary : skin.text"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
