@@ -15,6 +15,8 @@ public final class WasteSchedulePluginTest {
         final List<CommandCallback> haCallbacks = new ArrayList<>();
         final Map<String, Object> readings = new HashMap<>();
         final Map<String, OverlaySpec> overlays = new HashMap<>();
+        final Map<String, Map<String, Object>> cards = new HashMap<>();
+        int cardPublishes;
         String status = "";
         boolean statusError;
 
@@ -23,6 +25,7 @@ public final class WasteSchedulePluginTest {
         public void haCall(Map<String, Object> message, CommandCallback callback) { haCalls.add(message); haCallbacks.add(callback); }
         public void showOverlay(String key, OverlaySpec spec, OverlayFactory factory) { overlays.put(key, spec); }
         public void hideOverlay(String key) { overlays.remove(key); }
+        public void publishCardData(String key, Map<String, Object> data) { cards.put(key, data); cardPublishes++; }
         public void publishTextSensor(String key, String name, String state) { assert state.length() <= 512; readings.put("text_sensor." + key, state); }
         public void removeTextSensor(String key) { readings.remove("text_sensor." + key); }
         public void publishBinarySensor(String key, String name, String deviceClass, Boolean state) { readings.put("binary_sensor." + key, state); }
@@ -98,6 +101,20 @@ public final class WasteSchedulePluginTest {
         assert Double.valueOf(8).equals(host.readings.get("sensor.days_blue"));
         assert !host.readings.containsKey("sensor.days_brown");
         assert host.status.startsWith("3 von 4 Tonnen") : host.status;
+
+        // The native dashboard card reads the bins as data.bins, with colors for its drawing.
+        Map<String, Object> card = host.cards.get("bins");
+        assert "".equals(card.get("message")) && Boolean.FALSE.equals(card.get("error"));
+        List<?> cardItems = (List<?>) card.get("items");
+        assert cardItems.size() == 3;
+        Map<?, ?> yellow = (Map<?, ?>) cardItems.get(1);
+        assert "Gelbe Tonne".equals(yellow.get("name")) && "Morgen".equals(yellow.get("relative"))
+            && "Mi. 9.12.".equals(yellow.get("date")) && Boolean.TRUE.equals(yellow.get("soon"));
+        assert "#F2C200".equals(yellow.get("color")) && "#AE8C00".equals(yellow.get("lid")) && "#856B00".equals(yellow.get("dark"))
+            : yellow.get("lid") + " " + yellow.get("dark");
+        int published = host.cardPublishes;
+        plugin.tick();
+        assert host.cardPublishes == published : "nothing new, nothing published";
 
         // Before the reminder hour nothing opens, after it the panel opens once.
         plugin.tick();

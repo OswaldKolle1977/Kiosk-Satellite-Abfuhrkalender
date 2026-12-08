@@ -6,6 +6,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.Executors;
@@ -16,12 +17,14 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 /**
- * Shows the next pickup of each bin (yellow, black, blue, brown) from a Home Assistant waste calendar in a native
- * overlay. Events are matched to bins by keywords, everything else in the calendar is ignored. Optionally the panel
- * opens by itself on the evening before a pickup.
+ * Shows the next pickup of each bin (yellow, black, blue, brown) from a Home Assistant waste calendar as a card on
+ * Kiosk Satellite's native dashboards and, on demand, in a native overlay. Events are matched to bins by keywords,
+ * everything else in the calendar is ignored. Optionally the panel opens by itself on the evening before a pickup.
  */
 public class WasteSchedulePlugin implements KioskPlugin, WastePanel.Listener {
     static final String OVERLAY = "bins";
+    /** The card data key, read by the card template as {@code data.bins}. */
+    static final String CARD_DATA = "bins";
     static final String[] BINS = {"yellow", "black", "blue", "brown"};
     static final String[] NAMES = {"Gelbe Tonne", "Restmüll", "Papier", "Biotonne"};
     static final int[] COLORS = {0xFFF2C200, 0xFF424242, 0xFF1E63D6, 0xFF8B5A2B};
@@ -59,6 +62,7 @@ public class WasteSchedulePlugin implements KioskPlugin, WastePanel.Listener {
     private String remindedFor = "";
     private String lastSpecKey = "";
     private final Map<String, Object> published = new LinkedHashMap<>();
+    private Map<String, Object> lastCardData;
 
     TimeZone zone() { return TimeZone.getDefault(); }
 
@@ -282,7 +286,50 @@ public class WasteSchedulePlugin implements KioskPlugin, WastePanel.Listener {
     // ---- Output ----------------------------------------------------------------------------------------------------
 
     private void render() {
-        if (panel != null) panel.update(snapshot());
+        Snapshot snapshot = snapshot();
+        if (panel != null) panel.update(snapshot);
+        publishCard(snapshot);
+    }
+
+    /** Hands what the panel shows to the native dashboard card, only when it changed. */
+    private void publishCard(Snapshot snapshot) {
+        if (host == null) return;
+        Map<String, Object> data = cardData(snapshot);
+        if (data.equals(lastCardData)) return;
+        try {
+            host.publishCardData(CARD_DATA, data);
+            lastCardData = data;
+        } catch (UnsupportedOperationException | LinkageError olderRelease) {
+            // Kiosk Satellite releases without native dashboard cards: the overlay still works.
+        }
+    }
+
+    /** The card's data, with the bin's body, lid and rib colors ready for its vector drawing. */
+    static Map<String, Object> cardData(Snapshot snapshot) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("title", snapshot.title);
+        data.put("subtitle", snapshot.subtitle);
+        data.put("message", snapshot.message);
+        data.put("error", snapshot.error);
+        List<Object> items = new ArrayList<>();
+        for (Snapshot.Item item : snapshot.items) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("name", item.name);
+            entry.put("relative", item.relative);
+            entry.put("date", item.date);
+            entry.put("soon", item.soon);
+            entry.put("known", item.known);
+            entry.put("color", hex(item.color));
+            entry.put("lid", hex(BinIcon.shade(item.color, 0.72f)));
+            entry.put("dark", hex(BinIcon.shade(item.color, 0.55f)));
+            items.add(entry);
+        }
+        data.put("items", items);
+        return data;
+    }
+
+    static String hex(int argb) {
+        return String.format(Locale.ROOT, "#%06X", argb & 0xFFFFFF);
     }
 
     Snapshot snapshot() {
