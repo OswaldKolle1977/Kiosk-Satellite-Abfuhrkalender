@@ -146,6 +146,26 @@ public final class WasteSchedulePluginTest {
         assert plugin.snapshot().items.size() == 3;
         assert !host.readings.containsKey("sensor.days_blue");
 
+        // A bin switched off disappears from card, panel and readings, and comes back when switched on again.
+        all.put("blackEnabled", false);
+        plugin.configure(all);
+        assert plugin.snapshot().items.size() == 2;
+        for (Snapshot.Item item : plugin.snapshot().items) assert !item.name.equals("Restmüll");
+        assert ((List<?>) host.cards.get("bins").get("items")).size() == 2;
+        assert !host.readings.containsKey("sensor.days_black");
+        assert "Morgen: Gelbe Tonne".equals(host.readings.get("text_sensor.next_pickup")) : host.readings.get("text_sensor.next_pickup");
+        all.put("blackEnabled", true);
+        plugin.configure(all);
+        assert plugin.snapshot().items.size() == 3;
+        assert Double.valueOf(0).equals(host.readings.get("sensor.days_black"));
+        // With every bin switched off the card asks for one.
+        Map<String, Object> none = new LinkedHashMap<>(all);
+        for (String bin : WasteSchedulePlugin.BINS) none.put(bin + "Enabled", false);
+        plugin.configure(none);
+        assert plugin.snapshot().message.contains("Keine Tonne ausgewählt");
+        assert String.valueOf(host.cards.get("bins").get("message")).contains("Keine Tonne ausgewählt");
+        plugin.configure(all);
+
         // The next day the counts move on: yellow is today, nothing tomorrow.
         int calls = host.haCalls.size();
         plugin.time = Agenda.parseTime("2026-12-09T07:00:00+01:00", BERLIN);

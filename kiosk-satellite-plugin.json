@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "waste-schedule",
   "name": "Abfuhrplan",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.3",
@@ -52,11 +52,23 @@
       "description": "Zusätzlich lädt das Plugin nach Mitternacht, beim Öffnen und bei Änderungen der Entität neu."
     },
     {
+      "key": "yellowEnabled",
+      "type": "boolean",
+      "title": "Anzeigen",
+      "default": true,
+      "group": "Gelbe Tonne",
+      "description": "Aus: Diese Tonne erscheint weder auf der Karte noch im Panel, bei der Erinnerung oder in den Sensoren."
+    },
+    {
       "key": "yellowName",
       "type": "string",
       "title": "Name",
       "default": "Gelbe Tonne",
-      "group": "Gelbe Tonne"
+      "group": "Gelbe Tonne",
+      "visibleWhen": {
+        "key": "yellowEnabled",
+        "equals": true
+      }
     },
     {
       "key": "yellowKeywords",
@@ -64,21 +76,41 @@
       "title": "Stichworte",
       "default": "Gelbe Tonne, Gelber Sack, Wertstoff, Verpackung, Leichtverpackung, LVP",
       "group": "Gelbe Tonne",
-      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal). Leer lassen, um die Tonne auszublenden."
+      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal).",
+      "visibleWhen": {
+        "key": "yellowEnabled",
+        "equals": true
+      }
     },
     {
       "key": "yellowColor",
       "type": "color",
       "title": "Farbe",
       "default": "#F2C200",
-      "group": "Gelbe Tonne"
+      "group": "Gelbe Tonne",
+      "visibleWhen": {
+        "key": "yellowEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "blackEnabled",
+      "type": "boolean",
+      "title": "Anzeigen",
+      "default": true,
+      "group": "Restmüll",
+      "description": "Aus: Diese Tonne erscheint weder auf der Karte noch im Panel, bei der Erinnerung oder in den Sensoren."
     },
     {
       "key": "blackName",
       "type": "string",
       "title": "Name",
       "default": "Restmüll",
-      "group": "Restmüll"
+      "group": "Restmüll",
+      "visibleWhen": {
+        "key": "blackEnabled",
+        "equals": true
+      }
     },
     {
       "key": "blackKeywords",
@@ -86,21 +118,41 @@
       "title": "Stichworte",
       "default": "Restmüll, Restabfall, Hausmüll, Schwarze Tonne, Graue Tonne",
       "group": "Restmüll",
-      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal). Leer lassen, um die Tonne auszublenden."
+      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal).",
+      "visibleWhen": {
+        "key": "blackEnabled",
+        "equals": true
+      }
     },
     {
       "key": "blackColor",
       "type": "color",
       "title": "Farbe",
       "default": "#424242",
-      "group": "Restmüll"
+      "group": "Restmüll",
+      "visibleWhen": {
+        "key": "blackEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "blueEnabled",
+      "type": "boolean",
+      "title": "Anzeigen",
+      "default": true,
+      "group": "Papier",
+      "description": "Aus: Diese Tonne erscheint weder auf der Karte noch im Panel, bei der Erinnerung oder in den Sensoren."
     },
     {
       "key": "blueName",
       "type": "string",
       "title": "Name",
       "default": "Papier",
-      "group": "Papier"
+      "group": "Papier",
+      "visibleWhen": {
+        "key": "blueEnabled",
+        "equals": true
+      }
     },
     {
       "key": "blueKeywords",
@@ -108,21 +160,41 @@
       "title": "Stichworte",
       "default": "Papier, Pappe, Altpapier, Blaue Tonne, PPK",
       "group": "Papier",
-      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal). Leer lassen, um die Tonne auszublenden."
+      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal).",
+      "visibleWhen": {
+        "key": "blueEnabled",
+        "equals": true
+      }
     },
     {
       "key": "blueColor",
       "type": "color",
       "title": "Farbe",
       "default": "#1E63D6",
-      "group": "Papier"
+      "group": "Papier",
+      "visibleWhen": {
+        "key": "blueEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "brownEnabled",
+      "type": "boolean",
+      "title": "Anzeigen",
+      "default": true,
+      "group": "Biotonne",
+      "description": "Aus: Diese Tonne erscheint weder auf der Karte noch im Panel, bei der Erinnerung oder in den Sensoren."
     },
     {
       "key": "brownName",
       "type": "string",
       "title": "Name",
       "default": "Biotonne",
-      "group": "Biotonne"
+      "group": "Biotonne",
+      "visibleWhen": {
+        "key": "brownEnabled",
+        "equals": true
+      }
     },
     {
       "key": "brownKeywords",
@@ -130,14 +202,22 @@
       "title": "Stichworte",
       "default": "Bio, Braune Tonne, Grüne Tonne",
       "group": "Biotonne",
-      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal). Leer lassen, um die Tonne auszublenden."
+      "description": "Kommagetrennt. Ein Termin gehört zu dieser Tonne, wenn sein Titel eines der Stichworte enthält (Groß-/Kleinschreibung egal).",
+      "visibleWhen": {
+        "key": "brownEnabled",
+        "equals": true
+      }
     },
     {
       "key": "brownColor",
       "type": "color",
       "title": "Farbe",
       "default": "#8B5A2B",
-      "group": "Biotonne"
+      "group": "Biotonne",
+      "visibleWhen": {
+        "key": "brownEnabled",
+        "equals": true
+      }
     },
     {
       "key": "title",

@@ -8,7 +8,8 @@ Zeigt die nächste Abfuhr von **Gelber, Schwarzer (Rest-), Blauer (Papier-) und 
 - **Hervorhebung:** Abfuhren heute und morgen sind farbig hinterlegt
 - **Erinnerung (optional):** Das Panel öffnet sich am Abend vor einer Abfuhr einmal von selbst (ab einer wählbaren Uhrzeit)
 - **Sensoren für Home Assistant** (über ESPHome): „Nächste Abfuhr“, „Morgen abgeholt“, „Abfuhr morgen“ (an/aus) und „Tage bis …“ pro Tonne
-- **Anpassbar:** Name, Stichworte und Farbe jeder Tonne. Eine Tonne ohne Stichworte wird ausgeblendet.
+- **Tonnen einzeln wählbar:** Pro Tonne ein Schalter „Anzeigen“. Ausgeschaltete Tonnen erscheinen weder auf der Karte noch im Panel, bei der Erinnerung oder in den Sensoren.
+- **Anpassbar:** Name, Stichworte und Farbe jeder Tonne
 
 ## Voraussetzungen
 
@@ -31,7 +32,7 @@ Ein Termin gehört zu einer Tonne, wenn sein Titel eines der Stichworte enthält
 | Papier | Papier, Pappe, Altpapier, Blaue Tonne, PPK |
 | Biotonne | Bio, Braune Tonne, Grüne Tonne |
 
-Ein Termin wie „Restmüll + Papier“ zählt für beide Tonnen. Zeigen Karte oder Panel „Keine Abfuhr gefunden“, passen die Stichworte nicht zu den Termintiteln in deinem Kalender.
+Ein Termin wie „Restmüll + Papier“ zählt für beide Tonnen. Ist bei einer Tonne „Anzeigen“ aus, werden ihre Termine ignoriert. Zeigen Karte oder Panel „Keine Abfuhr gefunden“, passen die Stichworte nicht zu den Termintiteln in deinem Kalender.
 
 ## Installieren
 
@@ -69,7 +70,7 @@ Schließen per ✕, Zurück-Taste oder Tippen neben das Panel.
 | Gruppe | Einstellung | Standard |
 | --- | --- | --- |
 | Kalender | Abfallkalender, Vorausschau, Aktualisieren alle | –, 28 Tage, 60 min |
-| Gelbe Tonne / Restmüll / Papier / Biotonne | Name, Stichworte, Farbe | siehe oben |
+| Gelbe Tonne / Restmüll / Papier / Biotonne | Anzeigen, Name, Stichworte, Farbe | an, siehe oben |
 | Panel | Überschrift, Darstellung, Position, Breite, Größe | Abfuhrplan, Kacheln, Unten, 600 dp, 100 % |
 | Panel | Tonnen ohne Termin ausblenden, Auch über KS-Seiten anzeigen, Beim Start anzeigen | an, aus, aus |
 | Erinnerung | Am Vortag automatisch einblenden, Ab | aus, 18 Uhr |

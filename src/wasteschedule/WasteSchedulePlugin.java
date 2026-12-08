@@ -93,8 +93,8 @@ public class WasteSchedulePlugin implements KioskPlugin, WastePanel.Listener {
             String key = BINS[i];
             String name = string(settings.get(key + "Name")).trim();
             String keywords = string(settings.get(key + "Keywords"));
-            // A bin without keywords is switched off.
-            if (keywords.trim().isEmpty()) continue;
+            // A bin switched off with its Anzeigen setting, or left without keywords, shows nowhere.
+            if (Boolean.FALSE.equals(settings.get(key + "Enabled")) || keywords.trim().isEmpty()) continue;
             nextBins.add(new Pickups.Bin(key, name.isEmpty() ? NAMES[i] : name,
                 Pickups.parseColor(string(settings.get(key + "Color")), COLORS[i]), keywords));
         }
@@ -335,7 +335,7 @@ public class WasteSchedulePlugin implements KioskPlugin, WastePanel.Listener {
     Snapshot snapshot() {
         String range = "Nächste " + lookahead + (lookahead == 1 ? " Tag" : " Tage");
         if (calendar.isEmpty()) return Snapshot.message(title, range, "Bitte in den Plugin-Einstellungen den Abfallkalender wählen.", false);
-        if (bins.isEmpty()) return Snapshot.message(title, range, "Bitte bei mindestens einer Tonne Stichworte eintragen.", false);
+        if (bins.isEmpty()) return Snapshot.message(title, range, "Keine Tonne ausgewählt. Bitte in den Plugin-Einstellungen bei mindestens einer Tonne „Anzeigen“ einschalten.", false);
         if (!error.isEmpty()) return Snapshot.message(title, range, error, true);
         if (lastFetch == 0 || (loading && events.isEmpty())) return Snapshot.message(title, range, "Abfuhrtermine werden geladen …", false);
         long now = now();
